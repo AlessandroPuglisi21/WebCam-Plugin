@@ -137,6 +137,23 @@ NFCReader.readUHF(function(uhfData) {
 - Android >= API 21
 - Lettore NFC compatibile con SDK "lc"
 
+## Supporto pagine da 16 KB (Android 15+)
+
+Le librerie `libcomPro.so` a 64 bit (`arm64-v8a` e `x86_64`) sono allineate a 16 KB. Quelle a 32 bit non sono modificate, perché i dispositivi con pagine da 16 KB usano solo ABI a 64 bit.
+
+Per l'app serve `cordova-android` >= 14.0.0: le versioni precedenti usano un Android Gradle Plugin inferiore a 8.5.1, che non allinea a 16 KB le librerie non compresse dentro l'APK/AAB.
+
+Se il plugin è già installato in un progetto, rimuoverlo e aggiungerlo di nuovo per aggiornare le librerie native.
+
+`libcomPro.so` è fornita dal vendor già compilata a 4 KB e viene riallineata con `tools/align-16kb.js`, che cambia il layout del file ELF ma non il codice. Se si aggiorna l'SDK, rieseguire:
+
+```bash
+node tools/align-16kb.js libs/lib/arm64-v8a/libcomPro.so libs/lib/x86_64/libcomPro.so
+node tools/align-16kb.js --check libs/lib/arm64-v8a/libcomPro.so libs/lib/x86_64/libcomPro.so
+```
+
+Se il vendor fornisce una versione già compilata a 16 KB, è preferibile usare quella.
+
 ## Licenza
 
 MIT
